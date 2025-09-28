@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.design.houseRent.mapper.NewsMapper">
+
+    <resultMap type="com.design.houseRent.pojo.News" id="NewsMap">
+        <result property="id" column="id" jdbcType="INTEGER"/>
+        <result property="title" column="title" jdbcType="VARCHAR"/>
+        <result property="topDesc" column="top_desc" jdbcType="VARCHAR"/>
+        <result property="images" column="images" jdbcType="VARCHAR"/>
+        <result property="content" column="content" jdbcType="VARCHAR"/>
+        <result property="publishTime" column="publish_time" jdbcType="VARCHAR"/>
+        <result property="content1" column="content1" jdbcType="VARCHAR"/>
+        <result property="content2" column="content2" jdbcType="VARCHAR"/>
+        <result property="content3" column="content3" jdbcType="VARCHAR"/>
+        <result property="showIn" column="show_in" jdbcType="INTEGER"/>
+    </resultMap>
+
+    <!--查询单个-->
+    <select id="queryById" resultMap="NewsMap">
+        select
+          *
+        from news
+        where id = #{id}
+    </select>
+
+
+
+    <!--新增所有列-->
+    <insert id="insert" keyProperty="id" useGeneratedKeys="true">
+        insert into news(title, images, content, publish_time, content1, content2, content3, show_in,top_desc,created_at)
+        values (#{title}, #{images}, #{content}, #{publishTime}, #{content1}, #{content2}, #{content3},0,#{topDesc},now())
+    </insert>
+        <!--用select进行分页查询-->
+      <select id="getPageListByCondition" resultMap="NewsMap">
+        select *  from news where created_at is not null
+          <!--是否展示搜索 不为空 则进入搜索条件-->
+          <if test="page.key.showIn != null">
+              and show_in = #{page.key.showIn}
+          </if>
+            <!--排序 desc是降序-->
+        order by
+        created_at desc
+        <!--分页查询-->
+      
+        limit  #{page.startNum} , #{page.pageSize}
+    </select>
+     <!--分页查询条数-->
+    <select id="getPageListCount" resultType="int">
+        select count(id) as count from news   where created_at is not null
+        <!--是否展示搜索 不为空 则进入搜索条件-->
+        <if test="page.key.showIn != null">
+            and show_in = #{page.key.showIn}
+        </if>
+    </select>
+
+   
+
+    <!--通过主键修改数据-->
+    <update id="update">
+        update news
+        <set>
+            <if test="title != null and title != ''">
+                title = #{title},
+            </if>
+            <if test="images != null and images != ''">
+                images = #{images},
+            </if>
+            <if test="content != null and content != ''">
+                content = #{content},
+            </if>
+            <if test="publishTime != null and publishTime != ''">
+                publish_time = #{publishTime},
+            </if>
+            <if test="content1 != null and content1 != ''">
+                content1 = #{content1},
+            </if>
+            <if test="content2 != null and content2 != ''">
+                content2 = #{content2},
+            </if>
+            <if test="content3 != null and content3 != ''">
+                content3 = #{content3},
+            </if>
+            <if test="showIn != null">
+                show_in = #{showIn},
+            </if>
+        </set>
+        where id = #{id}
+    </update>
+
+    <!--通过主键删除-->
+    <delete id="deleteById">
+        delete from news where id = #{id}
+    </delete>
+    <!--默认获取前三条新闻资讯-->
+    <select id="getIndexNewsList" resultMap="NewsMap">
+       select * from news where show_in =1 order by created_at desc limit 3 ;
+   </select>
+</mapper>
+

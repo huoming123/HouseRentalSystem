@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.design.houseRent.mapper.MainMenuMapper">
+
+    <resultMap type="com.design.houseRent.pojo.MainMenu" id="MainMenuMap">
+        <result property="id" column="id" jdbcType="INTEGER"/>
+        <result property="seq" column="seq" jdbcType="INTEGER"/>
+        <result property="menuName" column="menu_name" jdbcType="VARCHAR"/>
+        <result property="menuUrl" column="menu_url" jdbcType="VARCHAR"/>
+        <result property="createdBy" column="created_by" jdbcType="VARCHAR"/>
+        <result property="createdAt" column="created_at" jdbcType="TIMESTAMP"/>
+        <result property="icon" column="icon" jdbcType="VARCHAR"/>
+    </resultMap>
+
+    <!--查询单个-->
+    <select id="queryById" resultMap="MainMenuMap">
+        select
+          id, seq, menu_name, menu_url, created_by, created_at
+        from main_menu
+        where id = #{id}
+    </select>
+
+
+
+    <!--新增所有列-->
+    <insert id="insert" keyProperty="id" useGeneratedKeys="true">
+        insert into main_menu(seq, menu_name, menu_url, created_by, created_at)
+        values (#{seq}, #{menuName}, #{menuUrl}, #{createdBy}, #{createdAt})
+    </insert>
+
+    <!--通过主键修改数据-->
+    <update id="update">
+        update main_menu
+        <set>
+            <if test="seq != null">
+                seq = #{seq},
+            </if>
+            <if test="menuName != null and menuName != ''">
+                menu_name = #{menuName},
+            </if>
+            <if test="menuUrl != null and menuUrl != ''">
+                menu_url = #{menuUrl},
+            </if>
+            <if test="createdBy != null and createdBy != ''">
+                created_by = #{createdBy},
+            </if>
+            <if test="createdAt != null">
+                created_at = #{createdAt},
+            </if>
+        </set>
+        where id = #{id}
+    </update>
+
+    <!--通过主键删除-->
+    <delete id="deleteById">
+        delete from main_menu where id = #{id}
+    </delete>
+    <select id="getMenuTree" resultMap="MainMenuMap">
+        select * from main_menu where role=#{role} order by  seq;
+    </select>
+</mapper>
+

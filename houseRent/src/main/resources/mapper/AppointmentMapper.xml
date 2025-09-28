@@ -1,0 +1,133 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.design.houseRent.mapper.AppointmentMapper">
+
+    <resultMap type="com.design.houseRent.pojo.Appointment" id="AppointmentMap">
+        <result property="id" column="id" jdbcType="INTEGER"/>
+        <result property="telephone" column="telephone" jdbcType="VARCHAR"/>
+        <result property="appointmentName" column="appointment_name" jdbcType="VARCHAR"/>
+        <result property="createdAt" column="created_at" jdbcType="TIMESTAMP"/>
+        <result property="detail" column="detail" jdbcType="VARCHAR"/>
+        <result property="deletedAt" column="deleted_at" jdbcType="TIMESTAMP"/>
+        <result property="lookTime" column="look_time" jdbcType="TIMESTAMP"/>
+        <result property="status" column="status" jdbcType="INTEGER"/>
+        <result property="reason" column="reason" jdbcType="VARCHAR"/>
+        <result property="housesId" column="houses_id" jdbcType="INTEGER"/>
+        <result property="houser" column="houser" jdbcType="VARCHAR"/>
+    </resultMap>
+
+    <!--查询单个-->
+    <select id="queryById" resultMap="AppointmentMap">
+        select
+       *
+        from appointment
+        where id = #{id}
+    </select>
+
+    
+
+    <!--新增所有列-->
+    <insert id="insert" keyProperty="id" useGeneratedKeys="true">
+        insert into appointment(telephone, appointment_name, created_at, detail, deleted_at, look_time, status, reason,houses_id,houser)
+        values (#{telephone}, #{appointmentName}, now(), #{detail}, #{deletedAt}, #{lookTime}, #{status}, #{reason},#{housesId},#{houser})
+    </insert>
+
+   
+    <!--通过主键修改数据-->
+    <update id="update">
+        update appointment
+        <set>
+            <if test="telephone != null and telephone != ''">
+                telephone = #{telephone},
+            </if>
+            <if test="appointmentName != null and appointmentName != ''">
+                appointment_name = #{appointmentName},
+            </if>
+            <if test="createdAt != null">
+                created_at = #{createdAt},
+            </if>
+            <if test="detail != null and detail != ''">
+                detail = #{detail},
+            </if>
+            <if test="deletedAt != null">
+                deleted_at = #{deletedAt},
+            </if>
+            <if test="lookTime != null">
+                look_time = #{lookTime},
+            </if>
+            <if test="status != null">
+                status = #{status},
+            </if>
+            <if test="reason != null and reason != ''">
+                reason = #{reason},
+            </if>
+            <if test="houser != null and houser != ''">
+                houser = #{houser},
+            </if>
+        </set>
+        where id = #{id}
+    </update>
+
+    <!--通过主键删除-->
+    <delete id="deleteById">
+        delete from appointment where id = #{id}
+    </delete>
+    <!--根据房源id跟预约人获取数据-->
+   <select id="getByHouseIdAndName" resultMap="AppointmentMap">
+       select * from appointment where houses_id=#{housesId} and appointment_name=#{appointmentName} order by look_time desc;
+   </select>
+    <!--用select进行分页查询-->
+    <select id="getPageListByCondition" resultMap="AppointmentMap">
+        select *  from appointment where created_at is not null
+        <!--预约人搜索 不为空 则进入搜索条件-->
+        <if test="page.key.appointmentName != null and page.key.appointmentName != ''">
+            and appointment_name like '%' #{page.key.appointmentName} '%'
+        </if>
+        <!--房东搜索 不为空 则进入搜索条件-->
+        <if test="page.key.houser != null and page.key.houser != ''">
+            and houser like '%' #{page.key.houser} '%'
+        </if>
+        <!--预约手机号码搜索 不为空 则进入搜索条件-->
+        <if test="page.key.telephone != null and page.key.telephone != ''">
+            and telephone = #{page.key.telephone}
+        </if>
+        <!--预约时间搜索 不为空 则进入搜索条件-->
+        <if test="page.key.lookTime != null and page.key.lookTime != ''">
+            and look_time  like '%' #{page.key.lookTime} '%'
+        </if>
+        <!--预约状态搜索 不为空 则进入搜索条件-->
+        <if test="page.key.status != null and page.key.status != ''">
+            and status = #{page.key.status}
+        </if>
+        <!--排序 desc是降序-->
+        order by
+        created_at desc
+        <!--分页查询-->
+
+        limit  #{page.startNum} , #{page.pageSize}
+    </select>
+    <!--分页查询条数-->
+    <select id="getPageListCount" resultType="int">
+        select count(id) as count from appointment where created_at is not null
+        <!--预约人搜索 不为空 则进入搜索条件-->
+        <if test="page.key.appointmentName != null and page.key.appointmentName != ''">
+            and appointment_name like '%' #{page.key.appointmentName} '%'
+        </if>
+        <!--房东搜索 不为空 则进入搜索条件-->
+        <if test="page.key.houser != null and page.key.houser != ''">
+            and houser like '%' #{page.key.houser} '%'
+        </if>
+        <!--预约手机号码搜索 不为空 则进入搜索条件-->
+        <if test="page.key.telephone != null and page.key.telephone != ''">
+            and telephone = #{page.key.telephone}
+        </if>
+        <!--发布人搜索 不为空 则进入搜索条件-->
+        <if test="page.key.lookTime != null and page.key.lookTime != ''">
+            and look_time  like '%' #{page.key.lookTime} '%'
+        </if>
+        <!--预约状态搜索 不为空 则进入搜索条件-->
+        <if test="page.key.status != null and page.key.status != ''">
+            and status = #{page.key.status}
+        </if>
+    </select>
+</mapper>

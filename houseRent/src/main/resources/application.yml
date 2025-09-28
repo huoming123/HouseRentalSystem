@@ -1,0 +1,28 @@
+spring:
+  # 数据库配置
+  datasource:
+    username: root
+    password: root
+    url: jdbc:mysql://127.0.0.1:3306/house_rent?useUnicode=true&characterEncoding=utf-8&allowMultiQueries=true&useSSL=false
+
+  # 设置文件上传的最大文件大小和请求大小。
+  servlet:
+    multipart:
+      max-file-size: 200MB
+      max-request-size: 200MB
+
+  jackson:
+    default-property-inclusion: non_null
+    serialization:
+      write-dates-as-timestamps: true
+    time-zone: GMT+8
+# 指定服务端口
+server:
+  port: 1234
+
+# mybatis配置
+mybatis:
+  mapper-locations: classpath*:mapper/*.xml
+  type-aliases-package: com.design.campuslostfound.pojo
+  configuration:
+    map-underscore-to-camel-case: true

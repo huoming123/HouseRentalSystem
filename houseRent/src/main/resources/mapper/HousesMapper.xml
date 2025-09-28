@@ -1,0 +1,209 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.design.houseRent.mapper.HousesMapper">
+
+    <resultMap type="com.design.houseRent.pojo.Houses" id="HousesMap">
+        <result property="id" column="id" jdbcType="INTEGER"/>
+        <result property="renterId" column="renter_id" jdbcType="INTEGER"/>
+        <result property="userName" column="user_name" jdbcType="VARCHAR"/>
+        <result property="telephone" column="telephone" jdbcType="VARCHAR"/>
+        <result property="houseType" column="house_type" jdbcType="VARCHAR"/>
+        <result property="createdAt" column="created_at" jdbcType="TIMESTAMP"/>
+        <result property="images" column="images" jdbcType="VARCHAR"/>
+        <result property="rent" column="rent" jdbcType="NUMERIC"/>
+        <result property="rentType" column="rent_type" jdbcType="VARCHAR"/>
+        <result property="address" column="address" jdbcType="VARCHAR"/>
+        <result property="facilities" column="facilities" jdbcType="VARCHAR"/>
+        <result property="imagesList" column="images_list" jdbcType="VARCHAR"/>
+        <result property="title" column="title" jdbcType="VARCHAR"/>
+        <result property="checked" column="checked" jdbcType="INTEGER"/>
+        <result property="houseName" column="house_name" jdbcType="VARCHAR"/>
+        <result property="status" column="status" jdbcType="INTEGER"/>
+        <result property="decoration" column="decoration" jdbcType="VARCHAR"/>
+        <result property="descb" column="descb" jdbcType="VARCHAR"/>
+        <result property="area" column="area" jdbcType="VARCHAR"/>
+    </resultMap>
+
+    <!--查询单个-->
+    <select id="queryById" resultMap="HousesMap">
+        select
+         *
+        from houses
+        where id = #{id}
+    </select>
+
+    
+
+    <!--新增所有列-->
+    <insert id="insert" keyProperty="id" useGeneratedKeys="true">
+        insert into houses(renter_id, user_name, telephone, house_type, created_at, images, rent, rent_type, address, facilities, images_list, title, checked, house_name, status, decoration, descb,area)
+        values (#{renterId}, #{userName}, #{telephone}, #{houseType}, now(), #{images}, #{rent}, #{rentType}, #{address}, #{facilities}, #{imagesList}, #{title}, 0, #{houseName}, 0, #{decoration}, #{descb},#{area})
+    </insert>
+
+   
+    <!--通过主键修改数据-->
+    <update id="update">
+        update houses
+        <set>
+            <if test="renterId != null">
+                renter_id = #{renterId},
+            </if>
+            <if test="userName != null and userName != ''">
+                user_name = #{userName},
+            </if>
+            <if test="telephone != null and telephone != ''">
+                telephone = #{telephone},
+            </if>
+            <if test="houseType != null and houseType != ''">
+                house_type = #{houseType},
+            </if>
+            <if test="createdAt != null">
+                created_at = #{createdAt},
+            </if>
+            <if test="images != null and images != ''">
+                images = #{images},
+            </if>
+            <if test="rent != null">
+                rent = #{rent},
+            </if>
+            <if test="rentType != null and rentType != ''">
+                rent_type = #{rentType},
+            </if>
+            <if test="area != null and area != ''">
+                area = #{area},
+            </if>
+            <if test="address != null and address != ''">
+                address = #{address},
+            </if>
+            <if test="facilities != null and facilities != ''">
+                facilities = #{facilities},
+            </if>
+            <if test="imagesList != null and imagesList != ''">
+                images_list = #{imagesList},
+            </if>
+            <if test="title != null and title != ''">
+                title = #{title},
+            </if>
+            <if test="checked != null">
+                checked = #{checked},
+            </if>
+            <if test="houseName != null and houseName != ''">
+                house_name = #{houseName},
+            </if>
+            <if test="status != null">
+                status = #{status},
+            </if>
+            <if test="decoration != null and decoration != ''">
+                decoration = #{decoration},
+            </if>
+            <if test="descb != null and descb != ''">
+                descb = #{descb},
+            </if>
+        </set>
+        where id = #{id}
+    </update>
+
+    <!--通过主键删除-->
+    <delete id="deleteById">
+        delete from houses where id = #{id}
+    </delete>
+    <!--获取首页审核通过的8条房源数据-->
+    <select id="getIndexList" resultMap="HousesMap">
+        select * from houses where status=0 and checked =1 order by created_at limit 8
+    </select>
+    <!--用select进行分页查询-->
+    <select id="getPageListByCondition" resultMap="HousesMap">
+        select *  from houses where created_at is not null
+        <!--地址搜索 不为空 则进入搜索条件-->
+        <if test="page.key.address != null and page.key.address != ''">
+            and address like '%' #{page.key.address}  '%'
+        </if>
+        <!--地区搜索 不为空 则进入搜索条件-->
+        <if test="page.key.area != null and page.key.area != ''">
+            and area = #{page.key.area}
+        </if>
+        <!--户型搜索 不为空 则进入搜索条件-->
+        <if test="page.key.houseType != null and page.key.houseType != ''">
+            and house_type = #{page.key.houseType}
+        </if>
+        <!--发布人搜索 不为空 则进入搜索条件-->
+        <if test="page.key.userName != null and page.key.userName != ''">
+            and user_name = #{page.key.userName}
+        </if>
+        <!--发布人id搜索 不为空 则进入搜索条件-->
+        <if test="page.key.renterId != null">
+            and renter_id = #{page.key.renterId}
+        </if>
+        <!--审核状态搜索 不为空 则进入搜索条件-->
+        <if test="page.key.checked != null">
+            and checked = #{page.key.checked}
+        </if>
+        <!--出租状态搜索 不为空 则进入搜索条件-->
+        <if test="page.key.status != null ">
+            and status = #{page.key.status}
+        </if>
+        <!--小区名称搜索 不为空 则进入搜索条件-->
+        <if test="page.key.houseName != null and page.key.houseName != ''">
+            and house_name like '%' #{page.key.houseName} '%'
+        </if>
+        <!--排序 desc是降序-->
+        order by
+        created_at desc
+        <!--分页查询-->
+
+        limit  #{page.startNum} , #{page.pageSize}
+    </select>
+    <!--分页查询条数-->
+    <select id="getPageListCount" resultType="int">
+        select count(id) as count from houses where created_at is not null
+        <!--地址搜索 不为空 则进入搜索条件-->
+        <if test="page.key.address != null and page.key.address != ''">
+            and address like '%' #{page.key.address}  '%'
+        </if>
+        <!--地区搜索 不为空 则进入搜索条件-->
+        <if test="page.key.area != null and page.key.area != ''">
+            and area = #{page.key.area}
+        </if>
+        <!--户型搜索 不为空 则进入搜索条件-->
+        <if test="page.key.houseType != null and page.key.houseType != ''">
+            and house_type = #{page.key.houseType}
+        </if>
+        <!--发布人搜索 不为空 则进入搜索条件-->
+        <if test="page.key.userName != null and page.key.userName != ''">
+            and user_name = #{page.key.userName}
+        </if>
+        <!--审核状态搜索 不为空 则进入搜索条件-->
+        <if test="page.key.checked != null">
+            and checked = #{page.key.checked}
+        </if>
+        <!--出租状态搜索 不为空 则进入搜索条件-->
+        <if test="page.key.status != null ">
+            and status = #{page.key.status}
+        </if>
+        <!--发布人id搜索 不为空 则进入搜索条件-->
+        <if test="page.key.renterId != null">
+            and renter_id = #{page.key.renterId}
+        </if>
+        <!--小区名称搜索 不为空 则进入搜索条件-->
+        <if test="page.key.houseName != null and page.key.houseName != ''">
+            and house_name like '%' #{page.key.houseName} '%'
+        </if>
+    </select>
+    <!--获取在线房源-->
+    <select id="getHouseList" resultMap="HousesMap">
+        select * from houses where checked=1;
+    </select>
+    <!--获取已出租房源-->
+    <select id="getRentOutList" resultMap="HousesMap">
+        select * from houses where checked=1 and status=1;
+    </select>
+    <!--获取未出租房源-->
+    <select id="getUnletListList" resultMap="HousesMap">
+        select * from houses where checked=1 and status=0;
+    </select>
+    <!--获取用户房源-->
+    <select id="getHouseListByRenterId" resultMap="HousesMap">
+        select * from houses where renter_id=#{id};
+    </select>
+
+</mapper>
